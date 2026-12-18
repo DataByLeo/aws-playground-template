@@ -1,0 +1,13 @@
+{
+  "name": "AWS Cloud Play Launcher",
+  "image": "https://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["hashicorp.terraform", "ms-python.python", "GitHub.copilot"]
+    }
+  }
+}
