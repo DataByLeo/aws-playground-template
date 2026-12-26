@@ -1,11 +1,16 @@
 terraform {
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+    aws = { source = "hashicorp/aws", version = "~> 6.28" }
   }
 }
 
 provider "aws" {
   region = "eu-north-1" # Stockholm
+}
+
+variable "budget_email" {
+  description = "Where the budget alert is sent. Set TF_VAR_budget_email, never commit it."
+  type        = string
 }
 
 # Safety Net: Alert if monthly spend ever exceeds $5
@@ -15,6 +20,14 @@ resource "aws_budgets_budget" "arcade_limit" {
   limit_amount = "5.0"
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
 }
 
 data "archive_file" "lambda_zip" {
@@ -30,7 +43,7 @@ resource "aws_iam_role" "lambda_role" {
     Statement = [{
       Action = "sts:AssumeRole"
       Effect = "Allow"
-      Principal = { Service = "https://amazonaws.com" }
+      Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
 }
